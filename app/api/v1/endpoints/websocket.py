@@ -165,3 +165,14 @@ async def websocket_live(
                 await task
             except asyncio.CancelledError:
                 pass
+
+    except WebSocketDisconnect:
+        logger.info(f"Client {client_id} disconnected from websocket")
+    except Exception as e:
+        logger.error(f"WebSocket error for client {client_id}: {e}", exc_info=True)
+    finally:
+        # Cleanup
+        await ws_manager.disconnect(websocket, client_id, dashboard_id)
+        if pubsub:
+            await pubsub.unsubscribe("event_updates")
+            await pubsub.close()
